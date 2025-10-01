@@ -1,0 +1,45 @@
+import whisper
+import os
+import re
+
+# Caminho do arquivo de áudio
+caminho_audio = os.path.expanduser("~/Downloads/VIVER EM PAZ - MC NEW - DJ INDIIO.wav")
+
+# Carrega o modelo Whisper
+modelo = whisper.load_model("small")
+
+# Transcreve o áudio
+resultado = modelo.transcribe(caminho_audio, language="pt")
+
+# Texto original transcrito
+texto_original = resultado["text"]
+
+# --- Quebra o texto em linhas e estrofes ---
+def formatar_letra(texto):
+    # Substitui pontuações fortes por quebras de linha
+    texto = re.sub(r'([.?!])', r'\1\n', texto)  # ponto final, interrogação, exclamação
+    # Quebra por linhas
+    linhas = texto.strip().split('\n')
+    linhas = [linha.strip() for linha in linhas if linha.strip()]
+
+    # Agrupa as linhas em estrofes de 4 linhas (ajuste se quiser)
+    estrofes = []
+    for i in range(0, len(linhas), 4):
+        estrofe = '\n'.join(linhas[i:i+4])
+        estrofes.append(estrofe)
+
+    # Junta as estrofes separadas por uma linha em branco
+    return '\n\n'.join(estrofes)
+
+# Aplica a formatação
+letra_formatada = formatar_letra(texto_original)
+
+# Caminho para salvar o .txt
+caminho_txt = os.path.expanduser("~/Downloads/VIVER EM PAZ - MC NEW - DJ INDIIO).txt")
+
+# Salva no arquivo .txt
+with open(caminho_txt, "w", encoding="utf-8") as f:
+    f.write(letra_formatada)
+
+print("✅ Transcrição formatada e concluída!")
+print(f"📂 Arquivo salvo em: {caminho_txt}")
